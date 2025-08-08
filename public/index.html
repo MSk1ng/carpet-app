@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Учёт ковров</title>
+</head>
+<body>
+  <h1>Добавить клиента (адрес)</h1>
+  <form id="addClientForm">
+    <input type="text" id="address" placeholder="Адрес клиента" required />
+    <button type="submit">Добавить</button>
+  </form>
+  <h2>Список клиентов:</h2>
+  <ul id="clientsList"></ul>
+
+  <script>
+    const form = document.getElementById('addClientForm');
+    const addressInput = document.getElementById('address');
+    const clientsList = document.getElementById('clientsList');
+
+    // Загрузить клиентов и показать их
+    function loadClients() {
+      fetch('http://localhost:4000/api/clients')
+        .then(res => res.json())
+        .then(clients => {
+          clientsList.innerHTML = '';
+          clients.forEach(c => {
+            const li = document.createElement('li');
+            li.textContent = c.address;
+            clientsList.appendChild(li);
+          });
+        });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const address = addressInput.value.trim();
+      if (!address) return alert('Введите адрес');
+      fetch('http://localhost:4000/api/clients', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ address })
+      })
+      .then(res => res.json())
+      .then(() => {
+        addressInput.value = '';
+        loadClients();
+      });
+    });
+
+    loadClients();
+  </script>
+</body>
+</html>
